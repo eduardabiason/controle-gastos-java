@@ -2,6 +2,7 @@ package controlegastos.servico;
 
 import controlegastos.excecoes.ControleGastosException;
 import controlegastos.excecoes.SaldoInsuficienteException;
+import controlegastos.excecoes.ValorInvalidoException;
 import controlegastos.modelo.Titular;
 import controlegastos.modelo.Transacao;
 
@@ -24,17 +25,28 @@ public class Conta implements RegistroTransacoes, Imprimivel {
 
     @Override
     public void inserir(Transacao t) throws ControleGastosException {
-        throw new UnsupportedOperationException("TODO (B): inserir");
+        Validador.validar(t);
+        verificarSaldo(saldo + t.getEfeito());
+        transacoes.add(t);
+        saldo += t.getEfeito();
     }
 
     @Override
     public void atualizar(int id, Transacao nova) throws ControleGastosException {
-        throw new UnsupportedOperationException("TODO (B): atualizar");
+        Validador.validar(nova);
+        Transacao antiga = buscarPorId(id);
+        double novoSaldo = saldo - antiga.getEfeito() + nova.getEfeito();
+        verificarSaldo(novoSaldo);
+        transacoes.set(transacoes.indexOf(antiga), nova);
+        saldo = novoSaldo;
     }
 
     @Override
     public void remover(int id) throws ControleGastosException {
-        throw new UnsupportedOperationException("TODO (B): remover");
+        Transacao t = buscarPorId(id);
+        verificarSaldo(saldo - t.getEfeito());
+        transacoes.remove(t);
+        saldo -= t.getEfeito();
     }
 
     @Override
@@ -45,6 +57,17 @@ public class Conta implements RegistroTransacoes, Imprimivel {
         new Extrato(this).imprimir();
     }
 
+    private Transacao buscarPorId(int id) throws ControleGastosException {
+        for (Transacao t : transacoes) {
+            if (t.getId() == id) return t;
+        }
+        throw new ValorInvalidoException("Transação não encontrada: " + id);
+    }
+
     private void verificarSaldo(double novoSaldo) throws SaldoInsuficienteException {
+        if (novoSaldo < 0) {
+            throw new SaldoInsuficienteException(
+                "Saldo insuficiente: o saldo ficaria em " + Formatador.formatar(novoSaldo));
+        }
     }
 }
