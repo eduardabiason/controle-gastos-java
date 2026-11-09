@@ -3,7 +3,9 @@
 Trabalho prático de POO: aplicação de console para controle de receitas e despesas.
 
 ## Integrantes
-- 
+- BRUNO STEFANNI DE LIMA PERES - 251039451
+- EDUARDA BIASON DE ALMEIDA - 252022940
+- TIAGO LOPES CORTES - 252004227
 
 ## Requisitos
 - JDK 21 (Temurin)
