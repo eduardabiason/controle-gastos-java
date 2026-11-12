@@ -26,7 +26,7 @@ public class Conta implements RegistroTransacoes, Imprimivel {
     @Override
     public void inserir(Transacao t) throws ControleGastosException {
         Validador.validar(t);
-        verificarSaldo(saldo + t.getEfeito());
+        verificarSaldo(saldo + t.getEfeito(), t.getEfeito());
         transacoes.add(t);
         saldo += t.getEfeito();
     }
@@ -36,7 +36,7 @@ public class Conta implements RegistroTransacoes, Imprimivel {
         Validador.validar(nova);
         Transacao antiga = buscarPorId(id);
         double novoSaldo = saldo - antiga.getEfeito() + nova.getEfeito();
-        verificarSaldo(novoSaldo);
+        verificarSaldo(novoSaldo, nova.getEfeito());
         transacoes.set(transacoes.indexOf(antiga), nova);
         saldo = novoSaldo;
     }
@@ -44,7 +44,7 @@ public class Conta implements RegistroTransacoes, Imprimivel {
     @Override
     public void remover(int id) throws ControleGastosException {
         Transacao t = buscarPorId(id);
-        verificarSaldo(saldo - t.getEfeito());
+        verificarSaldo(saldo - t.getEfeito(), t.getEfeito());
         transacoes.remove(t);
         saldo -= t.getEfeito();
     }
@@ -64,10 +64,10 @@ public class Conta implements RegistroTransacoes, Imprimivel {
         throw new ValorInvalidoException("Transação não encontrada: " + id);
     }
 
-    private void verificarSaldo(double novoSaldo) throws SaldoInsuficienteException {
+    private void verificarSaldo(double novoSaldo, double valorOperacao) throws SaldoInsuficienteException {
         if (novoSaldo < 0) {
-            throw new SaldoInsuficienteException(
-                "Saldo insuficiente: o saldo ficaria em " + Formatador.formatar(novoSaldo));
+            throw new controlegastos.excecoes.SaldoInsuficienteException(this.saldo, valorOperacao);
         }
     }
-}
+
+	}
