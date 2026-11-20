@@ -6,6 +6,6 @@ public class SaldoInsuficienteException extends ControleGastosException {
 	
 	public SaldoInsuficienteException(double saldoAtual, double valorTentado) {
         super(String.format(
-        		"Operação cancelada. Saldo atual R$%.2f | Valor da transferência: R$%2.f", saldoAtual, valorTentado));
+        		"Operação cancelada. Saldo atual R$%.2f | Valor da transferência: R$%.2f", saldoAtual, valorTentado));
     }
 }
