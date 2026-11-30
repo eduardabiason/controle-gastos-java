@@ -31,31 +31,31 @@ public class Conta implements RegistroTransacoes, Imprimivel {
 		return Collections.unmodifiableList(transacoes);
 	}
 
-	@Override
-	public void inserir(Transacao t) throws ControleGastosException {
-		Validador.validar(t);
-		verificarSaldo(saldo + t.getEfeito());
-		transacoes.add(t);
-		saldo += t.getEfeito();
-	}
+    @Override
+    public void inserir(Transacao t) throws ControleGastosException {
+        Validador.validar(t);
+        verificarSaldo(saldo + t.getEfeito(), t.getEfeito());
+        transacoes.add(t);
+        saldo += t.getEfeito();
+    }
 
-	@Override
-	public void atualizar(int id, Transacao nova) throws ControleGastosException {
-		Validador.validar(nova);
-		Transacao antiga = buscarPorId(id);
-		double novoSaldo = saldo - antiga.getEfeito() + nova.getEfeito();
-		verificarSaldo(novoSaldo);
-		transacoes.set(transacoes.indexOf(antiga), nova);
-		saldo = novoSaldo;
-	}
+    @Override
+    public void atualizar(int id, Transacao nova) throws ControleGastosException {
+        Validador.validar(nova);
+        Transacao antiga = buscarPorId(id);
+        double novoSaldo = saldo - antiga.getEfeito() + nova.getEfeito();
+        verificarSaldo(novoSaldo, nova.getEfeito());
+        transacoes.set(transacoes.indexOf(antiga), nova);
+        saldo = novoSaldo;
+    }
 
-	@Override
-	public void remover(int id) throws ControleGastosException {
-		Transacao t = buscarPorId(id);
-		verificarSaldo(saldo - t.getEfeito());
-		transacoes.remove(t);
-		saldo -= t.getEfeito();
-	}
+    @Override
+    public void remover(int id) throws ControleGastosException {
+        Transacao t = buscarPorId(id);
+        verificarSaldo(saldo - t.getEfeito(), t.getEfeito());
+        transacoes.remove(t);
+        saldo -= t.getEfeito();
+    }
 
 	@Override
 	public double getSaldo() {
@@ -83,10 +83,10 @@ public class Conta implements RegistroTransacoes, Imprimivel {
 		throw new ValorInvalidoException("Transação não encontrada: " + id);
 	}
 
-	private void verificarSaldo(double novoSaldo) throws SaldoInsuficienteException {
-		if (novoSaldo < 0) {
-			throw new SaldoInsuficienteException(
-					"Saldo insuficiente: o saldo ficaria em " + Formatador.formatar(novoSaldo));
-		}
+    private void verificarSaldo(double novoSaldo, double valorOperacao) throws SaldoInsuficienteException {
+        if (novoSaldo < 0) {
+            throw new controlegastos.excecoes.SaldoInsuficienteException(this.saldo, valorOperacao);
+        }
+    }
+
 	}
-}

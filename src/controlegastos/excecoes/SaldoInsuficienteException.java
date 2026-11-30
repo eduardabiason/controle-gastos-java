@@ -1,7 +1,11 @@
 package controlegastos.excecoes;
 
 public class SaldoInsuficienteException extends ControleGastosException {
-    public SaldoInsuficienteException(String mensagem) {
-        super(mensagem);
+
+	private static final long serialVersionUID = 1L;
+	
+	public SaldoInsuficienteException(double saldoAtual, double valorTentado) {
+        super(String.format(
+        		"Operação cancelada. Saldo atual R$%.2f | Valor da operação: R$%.2f", saldoAtual, valorTentado));
     }
 }
