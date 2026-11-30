@@ -97,6 +97,12 @@ public class Main {
 		} catch (ControleGastosException e) {
 			System.out.println("[E7] " + e.getClass().getSimpleName() + ": " + e.getMessage());
 		}
+		// E8: (TransacaoNaoEncontradaException)
+		try {
+    		conta.remover(99);
+		} catch (ControleGastosException e) {
+    		System.out.println("[E8] " + e.getClass().getSimpleName() + ": " + e.getMessage());
+		}
 
 		System.out.println("\n=== Conferência Do Saldo Final ===");
 		double saldoFinal = conta.getSaldo();
