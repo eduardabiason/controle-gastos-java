@@ -1,9 +1,9 @@
 package controlegastos.servico;
 
+import controlegastos.excecoes.CategoriaNaoDefinidaException;
 import controlegastos.excecoes.ControleGastosException;
 import controlegastos.excecoes.SaldoInsuficienteException;
 import controlegastos.excecoes.TransacaoNaoEncontradaException;
-import controlegastos.excecoes.ValorInvalidoException;
 import controlegastos.modelo.Despesa;
 import controlegastos.modelo.Receita;
 import controlegastos.modelo.Titular;
@@ -16,11 +16,9 @@ import java.util.List;
 public class Conta implements RegistroTransacoes, Imprimivel {
     private final Titular titular;
     // POLIMORFISMO DE INCLUSÃO: a lista é tipada com a superclasse abstrata
-    // Transacao,
-    // permitindo armazenar Receita e Despesa misturadas na mesma coleção e
-    // tratá-las de forma uniforme
+    // Transacao, permitindo armazenar Receita e Despesa misturadas na mesma
+    // coleção e tratá-las de forma uniforme
     private final List<Transacao> transacoes = new ArrayList<>();
-    private double saldo = 0.0;
 
     public Conta(Titular titular) {
         this.titular = titular;
@@ -37,43 +35,39 @@ public class Conta implements RegistroTransacoes, Imprimivel {
     @Override
     public void inserir(Transacao t) throws ControleGastosException {
         Validador.validar(t);
-        verificarSaldo(saldo + t.getEfeito(), t.getEfeito());
+        verificarSaldo(getSaldo() + t.getEfeito(), t.getEfeito());
         transacoes.add(t);
-        saldo += t.getEfeito();
     }
 
     @Override
     public void atualizar(int id, Transacao nova) throws ControleGastosException {
         Validador.validar(nova);
         Transacao antiga = buscarPorId(id);
-        if (antiga.getClass() != nova.getClass()) {
-            throw new ValorInvalidoException("Não é possível trocar o tipo da transação " + id);
+        if (antiga.getTipo() != nova.getTipo()) {
+            throw new CategoriaNaoDefinidaException(
+                    "Não é possível trocar o tipo da transação " + id);
         }
-        double novoSaldo = saldo - antiga.getEfeito() + nova.getEfeito();
-        verificarSaldo(novoSaldo, nova.getEfeito());
+        verificarSaldo(getSaldo() - antiga.getEfeito() + nova.getEfeito(), nova.getEfeito());
         antiga.setNome(nova.getNome());
         antiga.setDescricao(nova.getDescricao());
         antiga.setValor(nova.getValor());
         antiga.setData(nova.getData());
         antiga.setCategoria(nova.getCategoria());
-        saldo = novoSaldo;
     }
 
     @Override
     public void remover(int id) throws ControleGastosException {
         Transacao t = buscarPorId(id);
-        verificarSaldo(saldo - t.getEfeito(), t.getEfeito());
+        verificarSaldo(getSaldo() - t.getEfeito(), t.getEfeito());
         transacoes.remove(t);
-        saldo -= t.getEfeito();
     }
 
     @Override
     public double getSaldo() {
         double total = 0.0;
-        // POLIMORFISMO DE INCLUSÃO: percorre a lista de Transacao chamando getEfeito()
-        // sem usar if ou instanceof por tipo. Em tempo de execução, cada subclasse
-        // Receita ou Despesa executa sua própria regra (+valor ou -valor)
-        // permitindo incluir novos tipos de transação no futuro sem alterar este laço
+        // POLIMORFISMO DE INCLUSÃO: percorre a lista de Transacao chamando
+        // getEfeito() sem if ou instanceof por tipo. Em tempo de execução, cada
+        // subclasse (Receita ou Despesa) executa sua própria regra (+valor ou -valor)
         for (Transacao t : transacoes) {
             total += t.getEfeito();
         }
@@ -93,7 +87,7 @@ public class Conta implements RegistroTransacoes, Imprimivel {
 
         for (Transacao t : transacoes) {
             if (t instanceof Receita) {
-                Receita r = (Receita) t;
+                Receita r = (Receita) t; // POLIMORFISMO POR COERÇÃO: cast explícito após instanceof
                 qtdReceitas++;
                 totalReceitas += r.getValor();
             } else if (t instanceof Despesa) {
@@ -114,7 +108,7 @@ public class Conta implements RegistroTransacoes, Imprimivel {
 
     private Transacao buscarPorId(int id) throws ControleGastosException {
         for (Transacao t : transacoes) {
-            if (t.getId() == id)
+            if (t.getId() == id) // coerção implícita: int é convertido para long
                 return t;
         }
         throw new TransacaoNaoEncontradaException(id);
@@ -122,7 +116,7 @@ public class Conta implements RegistroTransacoes, Imprimivel {
 
     private void verificarSaldo(double novoSaldo, double valorOperacao) throws SaldoInsuficienteException {
         if (novoSaldo < 0) {
-            throw new SaldoInsuficienteException(this.saldo, valorOperacao);
+            throw new SaldoInsuficienteException(getSaldo(), valorOperacao);
         }
     }
 }

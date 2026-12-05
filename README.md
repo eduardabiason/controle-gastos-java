@@ -1,4 +1,3 @@
-
 # Controle de Gastos em Java
 
 Trabalho prático da disciplina de Orientação por Objetos (Turma 1) — Universidade de Brasília (UnB).
@@ -37,7 +36,7 @@ O desenvolvimento tem como objetivo aplicar os conceitos de orientação a objet
 
 ## Tecnologias e requisitos
 
-- Java — JDK 21.
+- Java — JDK 17 ou superior.
 - Biblioteca padrão do Java.
 - Git (opcional, para clonar o repositório).
 - Terminal de linha de comando.
@@ -46,7 +45,7 @@ O projeto não utiliza frameworks, bancos de dados ou bibliotecas externas e nã
 
 ### Configuração do Java
 
-Instale o JDK 21 utilizando uma das distribuições disponíveis:
+Instale o JDK 17 ou superior utilizando uma das distribuições disponíveis:
 
 - [Eclipse Temurin](https://adoptium.net/)
 - [Oracle JDK](https://www.oracle.com/java/technologies/downloads/)
@@ -60,15 +59,15 @@ java -version
 javac -version
 ```
 
-Ambos os comandos devem apresentar a versão 21 do Java.
+Ambos os comandos devem apresentar a versão 17 ou superior do Java.
 
-Caso os comandos não sejam reconhecidos no Windows, configure a variável de ambiente `JAVA_HOME` com o caminho de instalação do JDK 21 e adicione `%JAVA_HOME%\bin` à variável `Path`.
+Caso os comandos não sejam reconhecidos no Windows, configure a variável de ambiente `JAVA_HOME` com o caminho de instalação do JDK e adicione `%JAVA_HOME%\bin` à variável `Path`.
 
 Após a configuração, reinicie o terminal e execute novamente os comandos de verificação.
 
 ### Configuração para múltiplas versões do Java
 
-Caso existam múltiplas versões do Java instaladas no computador, certifique-se de que o JDK 21 tenha prioridade na variável de ambiente `Path`.
+Caso existam múltiplas versões do Java instaladas no computador, certifique-se de que o JDK 17 (ou superior) tenha prioridade na variável de ambiente `Path`.
 
 Para ajustar temporariamente o PATH, utilize o comando correspondente ao terminal:
 
@@ -96,7 +95,7 @@ export PATH="$(cygpath -u "$JAVA_HOME")/bin:$PATH"
 export PATH="$JAVA_HOME/bin:$PATH"
 ```
 
-Esses comandos pressupõem que a variável `JAVA_HOME` esteja configurada corretamente para o diretório de instalação do JDK 21.
+Esses comandos pressupõem que a variável `JAVA_HOME` esteja configurada corretamente para o diretório de instalação do JDK desejado.
 
 As alterações realizadas por esses comandos são válidas somente para a sessão atual do terminal.
 
@@ -132,7 +131,7 @@ Compile o projeto:
 
 ```powershell
 New-Item -ItemType Directory -Force out
-javac --release 21 -encoding UTF-8 -d out (Get-ChildItem -Path src -Recurse -Filter *.java).FullName
+javac --release 17 -encoding UTF-8 -d out (Get-ChildItem -Path src -Recurse -Filter *.java).FullName
 ```
 
 Execute o programa:
@@ -160,7 +159,7 @@ dir /s /b src\*.java > fontes.txt
 Compile o projeto:
 
 ```cmd
-javac --release 21 -encoding UTF-8 -d out @fontes.txt
+javac --release 17 -encoding UTF-8 -d out @fontes.txt
 ```
 
 Após a compilação bem-sucedida, exclua o arquivo temporário:
@@ -181,7 +180,7 @@ Compile o projeto:
 
 ```bash
 mkdir -p out
-find src -name "*.java" -print0 | xargs -0 javac --release 21 -encoding UTF-8 -d out
+find src -name "*.java" -print0 | xargs -0 javac --release 17 -encoding UTF-8 -d out
 ```
 
 Execute o programa:
@@ -193,7 +192,7 @@ java -cp out controlegastos.app.Main
 ### Observações sobre a compilação
 
 - A pasta `out` armazena os arquivos compilados.
-- A opção `--release 21` estabelece a compatibilidade com Java 21.
+- A opção `--release 17` estabelece a compatibilidade com Java 17, que também funciona em versões superiores.
 - A opção `-encoding UTF-8` define a codificação dos arquivos-fonte.
 - Não é necessário utilizar uma IDE para compilar ou executar o sistema.
 - Caso a compilação apresente erros, verifique a versão do Java e a pasta em que o terminal está aberto antes de executar o programa.
@@ -249,20 +248,20 @@ O projeto aplica os conceitos de orientação a objetos estudados na disciplina.
 
 | Conceito | Aplicação |
 | --- | --- |
-| Classes e objetos | Representação de transações, receitas, despesas, contas e titulares. |
-| Encapsulamento | Organização em pacotes, interfaces, modificadores de acesso e métodos de acesso aos atributos. |
+| Classes e objetos | Representação de transações, receitas, despesas, contas e titulares, com construtores sobrecarregados (com e sem data) em `Transacao`, `Receita` e `Despesa`. |
+| Encapsulamento | Organização em pacotes, interfaces (`RegistroTransacoes` e `Imprimivel`), modificadores de acesso (`private`, `protected`, pacote e `public`) e elementos estáticos (`proximoId`, `Validador`, `Formatador`) e de instância. |
 | Herança simples | Especialização de `Transacao` nas classes `Receita` e `Despesa`, além da hierarquia de exceções. |
-| Polimorfismo por sobrescrita | Implementações do método `getEfeito()` nas classes `Receita` e `Despesa`. |
-| Polimorfismo por sobrecarga | Métodos `imprimir()` com diferentes parâmetros na classe `Extrato`, permitindo a emissão de extratos completos ou filtrados. |
-| Polimorfismo por coerção | Conversão explícita de referências do tipo `Transacao` para `Receita` ou `Despesa`, após verificação com `instanceof`. |
+| Polimorfismo por sobrescrita | Implementações dos métodos `getEfeito()` e `getTipo()` nas classes `Receita` e `Despesa`. |
+| Polimorfismo por sobrecarga | Métodos `imprimir()` com diferentes parâmetros na classe `Extrato`, permitindo a emissão de extratos completos ou filtrados, e construtores com diferentes parâmetros nas transações. |
+| Polimorfismo por coerção | Conversão implícita de `int` para `double` (por exemplo, o valor 40 passado ao construtor de `Despesa`) e de `int` para `long` (comparação de identificadores), além da conversão explícita de referências do tipo `Transacao` para `Receita` ou `Despesa`, após verificação com `instanceof`. |
 | Polimorfismo por inclusão | Tratamento uniforme de receitas e despesas por referências do tipo `Transacao`, com execução do comportamento correspondente ao objeto concreto. |
-| Polimorfismo paramétrico | Classe genérica `Repositorio<T extends Transacao>`, permitindo trabalhar com diferentes tipos de transações com segurança de tipos. |
+| Polimorfismo paramétrico | Classe genérica `Repositorio<T extends Transacao>`, utilizada no `Main` como `Repositorio<Despesa>`, permitindo trabalhar com diferentes tipos de transações com segurança de tipos. |
 | Exceções | Validação das regras de negócio por meio de exceções personalizadas e tratamento de operações inválidas. |
 
 ## Regras de negócio
 
-- Cada transação possui um identificador único, gerado automaticamente.
-- Os identificadores das transações existentes são preservados durante atualizações e remoções.
+- Cada transação possui um identificador único e sequencial, gerado automaticamente.
+- Os identificadores das transações existentes são preservados durante atualizações e remoções, e não são reaproveitados após uma remoção.
 - O valor de uma transação deve ser maior que zero.
 - O nome e a descrição não podem ser nulos, vazios ou conter apenas espaços.
 - Toda transação deve possuir uma categoria compatível com seu tipo.
@@ -270,6 +269,7 @@ O projeto aplica os conceitos de orientação a objetos estudados na disciplina.
 - Despesas reduzem o saldo da conta.
 - O saldo da conta não pode ficar negativo.
 - Operações inválidas devem ser recusadas sem comprometer o estado da conta.
+- O tipo de uma transação não pode ser alterado em uma atualização.
 - O extrato completo apresenta as transações na ordem de registro, com saldo acumulado e saldo final.
 
 As validações de inserção e atualização seguem a ordem estabelecida pelo enunciado:
@@ -337,12 +337,20 @@ O resultado esperado é que todas as operações inválidas sejam recusadas, pre
 
 ### 4. Conferência do saldo final
 
-Ao final da execução, o programa verifica se o saldo corresponde ao valor esperado:
+Ao final das situações de exceção, o programa verifica se o saldo corresponde ao valor esperado:
 
 ```text
 Saldo final da conta: R$ 2.499,60
 Conferência: OK (Saldo corresponde a R$ 2.499,60)
 ```
+
+### 5. Funcionalidades complementares
+
+Após a conferência do saldo, o programa demonstra:
+
+- Extrato filtrado por categoria (`Alimentação`) e por intervalo de datas (01/10/2026 a 09/10/2026), por meio da sobrecarga do método `imprimir` de `Extrato`.
+- Uso do repositório genérico `Repositorio<Despesa>`, com adição, busca por identificador e listagem de despesas. O repositório é independente da conta e não altera o saldo.
+- Resumo financeiro com quantidade, total e média de receitas e despesas.
 
 ## Documentação
 
@@ -351,7 +359,7 @@ A documentação complementar está organizada no diretório `docs/`:
 - [Diagrama de classes UML](docs/uml/diagrama.md).
 - [Diretório do relatório](docs/relatorio/).
 
-O relatório final apresenta o mapa dos conceitos de orientação a objetos, as decisões de projeto, a divisão de tarefas, os testes realizados e as limitações conhecidas do sistema.
+O relatório final apresenta o mapa dos conceitos de orientação a objetos, as decisões de projeto, a divisão de tarefas, os testes realizados, as limitações conhecidas do sistema e a declaração do uso de ferramentas de apoio.
 
 ## Contexto acadêmico
 

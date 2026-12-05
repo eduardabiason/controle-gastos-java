@@ -10,41 +10,63 @@ namespace excecoes {
     class ControleGastosException {
         +ControleGastosException(mensagem: String)
     }
-    class ValorInvalidoException
-    class NomeInvalidoOuNuloException
-    class CategoriaNaoDefinidaException
-    class SaldoInsuficienteException
+    class ValorInvalidoException {
+        +ValorInvalidoException(mensagem: String)
+    }
+    class NomeInvalidoOuNuloException {
+        +NomeInvalidoOuNuloException(mensagem: String)
+    }
+    class CategoriaNaoDefinidaException {
+        +CategoriaNaoDefinidaException(mensagem: String)
+    }
+    class SaldoInsuficienteException {
+        -serialVersionUID$ long
+        +SaldoInsuficienteException(saldoAtual: double, valorTentado: double)
+    }
+    class TransacaoNaoEncontradaException {
+        +TransacaoNaoEncontradaException(id: long)
+    }
 }
 
 namespace modelo {
     class Transacao {
         <<abstract>>
-        -proximoId$ int
-        -id int
+        -proximoId$ long
+        #id long
         #nome String
         #descricao String
         #valor double
         #data LocalDate
         #categoria Categoria
-        #Transacao(nome, descricao, valor, data, categoria)
-        +getId() int
-        +getNome() String
-        +getDescricao() String
-        +getValor() double
-        +getData() LocalDate
-        +getCategoria() Categoria
-        +getTipo()* TipoTransacao
+        +Transacao(nome: String, descricao: String, valor: double, data: LocalDate, categoria: Categoria)
+        +Transacao(nome: String, descricao: String, valor: double, categoria: Categoria)
         +getEfeito()* double
+        +getTipo()* TipoTransacao
+        +formatarValor(valor: double)$ String
+        +toString() String
+        +getId() long
+        +getNome() String
+        +setNome(nome: String) void
+        +getDescricao() String
+        +setDescricao(descricao: String) void
+        +getValor() double
+        +setValor(valor: double) void
+        +getData() LocalDate
+        +setData(data: LocalDate) void
+        +getCategoria() Categoria
+        +setCategoria(categoria: Categoria) void
     }
     class Receita {
-        +Receita(nome, descricao, valor, data, categoria)
-        +getTipo() TipoTransacao
+        +Receita(nome: String, descricao: String, valor: double, data: LocalDate, categoria: Categoria)
+        +Receita(nome: String, descricao: String, valor: double, categoria: Categoria)
         +getEfeito() double
+        +getTipo() TipoTransacao
     }
     class Despesa {
-        +Despesa(nome, descricao, valor, data, categoria)
-        +getTipo() TipoTransacao
+        +Despesa(nome: String, descricao: String, valor: double, data: LocalDate, categoria: Categoria)
+        +Despesa(nome: String, descricao: String, valor: double, categoria: Categoria)
         +getEfeito() double
+        +getTipo() TipoTransacao
     }
     class TipoTransacao {
         <<enumeration>>
@@ -69,6 +91,7 @@ namespace modelo {
         OUTRAS_DESPESAS
         -tipo TipoTransacao
         -rotulo String
+        -Categoria(tipo: TipoTransacao, rotulo: String)
         +getTipo() TipoTransacao
         +toString() String
     }
@@ -94,7 +117,6 @@ namespace servico {
     class Conta {
         -titular Titular
         -transacoes List~Transacao~
-        -saldo double
         +Conta(titular: Titular)
         +getTitular() Titular
         +getTransacoes() List~Transacao~
@@ -103,7 +125,9 @@ namespace servico {
         +remover(id: int) void
         +getSaldo() double
         +imprimirExtrato() void
-        -verificarSaldo(novoSaldo: double) void
+        +imprimirResumo() void
+        -buscarPorId(id: int) Transacao
+        -verificarSaldo(novoSaldo: double, valorOperacao: double) void
     }
     class Validador {
         -Validador()
@@ -117,14 +141,14 @@ namespace servico {
         -conta Conta
         +Extrato(conta: Conta)
         +imprimir() void
-        +imprimir(c: Categoria) void
+        +imprimir(categoria: Categoria) void
         +imprimir(inicio: LocalDate, fim: LocalDate) void
     }
     class Formatador {
         -Formatador()
         +formatar(valor: double)$ String
     }
-    class Repositorio~T extends Transacao~ {
+    class Repositorio~T~ {
         -itens List~T~
         +adicionar(item: T) void
         +buscarPorId(id: int) T
@@ -139,6 +163,9 @@ namespace app {
     }
 }
 
+note for Repositorio "T extends Transacao (polimorfismo paramétrico)"
+
+%% Herança
 Receita --|> Transacao
 Despesa --|> Transacao
 ControleGastosException --|> Exception
@@ -146,26 +173,50 @@ ValorInvalidoException --|> ControleGastosException
 NomeInvalidoOuNuloException --|> ControleGastosException
 CategoriaNaoDefinidaException --|> ControleGastosException
 SaldoInsuficienteException --|> ControleGastosException
+TransacaoNaoEncontradaException --|> ControleGastosException
 
+%% Realização de interfaces
 Conta ..|> RegistroTransacoes
 Conta ..|> Imprimivel
 
+%% Associações e composição
 Conta "1" *-- "0..*" Transacao
-Conta --> Titular
+Conta --> "1" Titular
+Extrato --> "1" Conta
 Transacao --> Categoria
+Transacao --> TipoTransacao
 Categoria --> TipoTransacao
 
+%% Dependências (uso)
+RegistroTransacoes ..> ControleGastosException
 Conta ..> Validador
 Conta ..> Extrato
+Conta ..> Formatador
+Conta ..> Receita
+Conta ..> Despesa
 Conta ..> SaldoInsuficienteException
+Conta ..> CategoriaNaoDefinidaException
+Conta ..> TransacaoNaoEncontradaException
+Validador ..> Transacao
 Validador ..> NomeInvalidoOuNuloException
 Validador ..> CategoriaNaoDefinidaException
 Validador ..> ValorInvalidoException
+Extrato ..> Transacao
+Extrato ..> Categoria
 Extrato ..> Formatador
 Repositorio ..> Transacao
+Main ..> Titular
 Main ..> Conta
 Main ..> Receita
 Main ..> Despesa
+Main ..> Categoria
+Main ..> Formatador
+Main ..> Extrato
+Main ..> Repositorio
+Main ..> Transacao
+Main ..> RegistroTransacoes
+Main ..> Imprimivel
+Main ..> ControleGastosException
 ```
 
 Legenda: `-` private, `#` protected, `~` pacote, `+` public, `$` estático, `*` abstrato.

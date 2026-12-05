@@ -26,8 +26,15 @@ public abstract class Transacao {
         this.data = data;
         this.categoria = categoria;
     }
+    public Transacao(String nome, String descricao, double valor,
+                     Categoria categoria) {
+
+        this(nome, descricao, valor, LocalDate.now(), categoria);
+    }
 
     public abstract double getEfeito();
+
+    public abstract TipoTransacao getTipo();
 
     public static String formatarValor(double valor) {
         NumberFormat formato = NumberFormat.getNumberInstance(
@@ -46,7 +53,7 @@ public abstract class Transacao {
         return String.format(
                 "ID: %d | Tipo: %s | Nome: %s | Categoria: %s | Valor: %s%s | Data: %s | Descrição: %s",
                 id,
-                getClass().getSimpleName().toUpperCase(),
+                getTipo(),
                 nome,
                 categoria,
                 efeito,

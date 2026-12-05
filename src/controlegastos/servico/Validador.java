@@ -1,4 +1,3 @@
-
 package controlegastos.servico;
 
 import controlegastos.excecoes.CategoriaNaoDefinidaException;
@@ -6,8 +5,6 @@ import controlegastos.excecoes.ControleGastosException;
 import controlegastos.excecoes.NomeInvalidoOuNuloException;
 import controlegastos.excecoes.ValorInvalidoException;
 import controlegastos.modelo.Transacao;
-import controlegastos.modelo.Receita;
-import controlegastos.modelo.Despesa;
 
 public class Validador {
 
@@ -44,20 +41,10 @@ public class Validador {
                     "A transação precisa possuir uma categoria.");
         }
 
-        if (t instanceof Receita &&
-                t.getCategoria().getTipo() !=
-                controlegastos.modelo.TipoTransacao.RECEITA) {
-
+        if (t.getCategoria().getTipo() != t.getTipo()) {
             throw new CategoriaNaoDefinidaException(
-                    "Uma receita precisa possuir uma categoria de receita.");
-        }
-
-        if (t instanceof Despesa &&
-                t.getCategoria().getTipo() !=
-                controlegastos.modelo.TipoTransacao.DESPESA) {
-
-            throw new CategoriaNaoDefinidaException(
-                    "Uma despesa precisa possuir uma categoria de despesa.");
+                    "A categoria " + t.getCategoria()
+                    + " não é compatível com uma transação do tipo " + t.getTipo() + ".");
         }
     }
 
