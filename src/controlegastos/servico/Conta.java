@@ -48,11 +48,9 @@ public class Conta implements RegistroTransacoes, Imprimivel {
                     "Não é possível trocar o tipo da transação " + id);
         }
         verificarSaldo(getSaldo() - antiga.getEfeito() + nova.getEfeito(), nova.getEfeito());
-        antiga.setNome(nova.getNome());
-        antiga.setDescricao(nova.getDescricao());
-        antiga.setValor(nova.getValor());
-        antiga.setData(nova.getData());
-        antiga.setCategoria(nova.getCategoria());
+        // Troca o objeto na mesma posição, mantendo o ID (transações são imutáveis)
+        int i = transacoes.indexOf(antiga);
+        transacoes.set(i, nova.copiarComId(antiga.getId()));
     }
 
     @Override
@@ -87,13 +85,11 @@ public class Conta implements RegistroTransacoes, Imprimivel {
 
         for (Transacao t : transacoes) {
             if (t instanceof Receita) {
-                Receita r = (Receita) t; // POLIMORFISMO POR COERÇÃO: cast explícito após instanceof
                 qtdReceitas++;
-                totalReceitas += r.getValor();
+                totalReceitas += t.getValor();
             } else if (t instanceof Despesa) {
-                Despesa d = (Despesa) t;
                 qtdDespesas++;
-                totalDespesas += d.getValor();
+                totalDespesas += t.getValor();
             }
         }
 
@@ -115,7 +111,8 @@ public class Conta implements RegistroTransacoes, Imprimivel {
     }
 
     private void verificarSaldo(double novoSaldo, double valorOperacao) throws SaldoInsuficienteException {
-        if (novoSaldo < 0) {
+        // tolerância de meio centavo por causa do erro de ponto flutuante do double
+        if (novoSaldo < -0.005) {
             throw new SaldoInsuficienteException(getSaldo(), valorOperacao);
         }
     }

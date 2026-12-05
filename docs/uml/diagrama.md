@@ -40,33 +40,34 @@ namespace modelo {
         #categoria Categoria
         +Transacao(nome: String, descricao: String, valor: double, data: LocalDate, categoria: Categoria)
         +Transacao(nome: String, descricao: String, valor: double, categoria: Categoria)
+        #Transacao(id: long, nome: String, descricao: String, valor: double, data: LocalDate, categoria: Categoria)
         +getEfeito()* double
         +getTipo()* TipoTransacao
+        +copiarComId(id: long)* Transacao
         +formatarValor(valor: double)$ String
         +toString() String
         +getId() long
         +getNome() String
-        +setNome(nome: String) void
         +getDescricao() String
-        +setDescricao(descricao: String) void
         +getValor() double
-        +setValor(valor: double) void
         +getData() LocalDate
-        +setData(data: LocalDate) void
         +getCategoria() Categoria
-        +setCategoria(categoria: Categoria) void
     }
     class Receita {
         +Receita(nome: String, descricao: String, valor: double, data: LocalDate, categoria: Categoria)
         +Receita(nome: String, descricao: String, valor: double, categoria: Categoria)
+        -Receita(id: long, nome: String, descricao: String, valor: double, data: LocalDate, categoria: Categoria)
         +getEfeito() double
         +getTipo() TipoTransacao
+        +copiarComId(id: long) Transacao
     }
     class Despesa {
         +Despesa(nome: String, descricao: String, valor: double, data: LocalDate, categoria: Categoria)
         +Despesa(nome: String, descricao: String, valor: double, categoria: Categoria)
+        -Despesa(id: long, nome: String, descricao: String, valor: double, data: LocalDate, categoria: Categoria)
         +getEfeito() double
         +getTipo() TipoTransacao
+        +copiarComId(id: long) Transacao
     }
     class TipoTransacao {
         <<enumeration>>
@@ -164,6 +165,7 @@ namespace app {
 }
 
 note for Repositorio "T extends Transacao (polimorfismo paramétrico)"
+note for Transacao "Atributos final: transações são imutáveis. Conta.atualizar troca o objeto mantendo o ID (copiarComId)."
 
 %% Herança
 Receita --|> Transacao

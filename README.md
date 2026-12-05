@@ -1,12 +1,14 @@
 # Controle de Gastos em Java
 
-Trabalho prático da disciplina de Orientação por Objetos (Turma 1) — Universidade de Brasília (UnB).
+Trabalho prático da disciplina de Orientação por Objetos (Turma 1) — Universidade de Brasília (UnB), Faculdade do Gama.
 
 O projeto consiste em uma aplicação de console desenvolvida em Java para auxiliar no controle financeiro pessoal, permitindo o registro de receitas e despesas, a classificação das transações por categoria, o acompanhamento do saldo e a emissão de extratos.
 
 O desenvolvimento tem como objetivo aplicar os conceitos de orientação a objetos estudados na disciplina.
 
 ## Integrantes
+
+Grupo nº ___
 
 - Bruno Stefanni De Lima Peres — 251039451
 - Eduarda Biason de Almeida — 252022940
@@ -108,14 +110,14 @@ javac -version
 
 ## Como obter o projeto
 
-Clone a versão final do repositório utilizando o Git:
+Extraia o arquivo ZIP disponibilizado pelo grupo em uma pasta local.
+
+Opcionalmente, o código também está disponível no repositório do grupo:
 
 ```bash
 git clone -b main https://github.com/eduardabiason/controle-gastos-java.git
 cd controle-gastos-java
 ```
-
-Também é possível obter o código-fonte por meio do arquivo ZIP disponibilizado pelo grupo, extraindo seu conteúdo em uma pasta local.
 
 ## Como compilar e executar
 
@@ -137,7 +139,7 @@ javac --release 17 -encoding UTF-8 -d out (Get-ChildItem -Path src -Recurse -Fil
 Execute o programa:
 
 ```powershell
-java -cp out controlegastos.app.Main
+java -Dfile.encoding=UTF-8 -cp out controlegastos.app.Main
 ```
 
 ### Windows — Prompt de Comando (CMD)
@@ -171,7 +173,7 @@ del fontes.txt
 Execute o programa:
 
 ```cmd
-java -cp out controlegastos.app.Main
+java -Dfile.encoding=UTF-8 -cp out controlegastos.app.Main
 ```
 
 ### Linux, macOS ou Git Bash
@@ -189,11 +191,12 @@ Execute o programa:
 java -cp out controlegastos.app.Main
 ```
 
-### Observações sobre a compilação
+### Observações sobre a compilação e a execução
 
 - A pasta `out` armazena os arquivos compilados.
 - A opção `--release 17` estabelece a compatibilidade com Java 17, que também funciona em versões superiores.
 - A opção `-encoding UTF-8` define a codificação dos arquivos-fonte.
+- Se os acentos aparecerem quebrados no console do Windows, execute `chcp 65001` antes do programa (além da opção `-Dfile.encoding=UTF-8` já usada nos comandos acima).
 - Não é necessário utilizar uma IDE para compilar ou executar o sistema.
 - Caso a compilação apresente erros, verifique a versão do Java e a pasta em que o terminal está aberto antes de executar o programa.
 
@@ -209,7 +212,10 @@ controle-gastos-java/
 │       └── servico/
 ├── docs/
 │   ├── relatorio/
+│   │   └── relatorio.pdf
 │   └── uml/
+│       ├── diagrama.md
+│       └── diagrama.pdf
 └── README.md
 ```
 
@@ -227,7 +233,7 @@ controle-gastos-java/
 | Classe ou interface | Responsabilidade |
 | --- | --- |
 | `Main` | Executar o roteiro de demonstração e os cenários de exceção previstos no enunciado. |
-| `Transacao` | Classe abstrata que reúne os atributos e comportamentos comuns das transações. |
+| `Transacao` | Classe abstrata e imutável que reúne os atributos e comportamentos comuns das transações. |
 | `Receita` | Representar transações que aumentam o saldo da conta. |
 | `Despesa` | Representar transações que reduzem o saldo da conta. |
 | `Titular` | Representar o titular da conta. |
@@ -244,16 +250,16 @@ controle-gastos-java/
 
 ## Conceitos de orientação a objetos
 
-O projeto aplica os conceitos de orientação a objetos estudados na disciplina.
+O projeto aplica os conceitos de orientação a objetos estudados na disciplina. O mapa detalhado, com o trecho de código de cada conceito, está no relatório.
 
 | Conceito | Aplicação |
 | --- | --- |
 | Classes e objetos | Representação de transações, receitas, despesas, contas e titulares, com construtores sobrecarregados (com e sem data) em `Transacao`, `Receita` e `Despesa`. |
-| Encapsulamento | Organização em pacotes, interfaces (`RegistroTransacoes` e `Imprimivel`), modificadores de acesso (`private`, `protected`, pacote e `public`) e elementos estáticos (`proximoId`, `Validador`, `Formatador`) e de instância. |
-| Herança simples | Especialização de `Transacao` nas classes `Receita` e `Despesa`, além da hierarquia de exceções. |
-| Polimorfismo por sobrescrita | Implementações dos métodos `getEfeito()` e `getTipo()` nas classes `Receita` e `Despesa`. |
+| Encapsulamento | Organização em pacotes, interfaces (`RegistroTransacoes` e `Imprimivel`), modificadores de acesso (`private`, `protected`, pacote e `public`) e elementos estáticos (`proximoId`, `Validador`, `Formatador`) e de instância. Os atributos de `Transacao` são `protected final`: as transações são imutáveis e só a `Conta` decide quando uma delas é substituída. |
+| Herança simples | Especialização de `Transacao` nas classes `Receita` e `Despesa`, com uso de `protected` e `super`, além da hierarquia de exceções. |
+| Polimorfismo por sobrescrita | Implementações de `getEfeito()`, `getTipo()` e `copiarComId()` nas classes `Receita` e `Despesa`, e sobrescrita de `toString()` em `Transacao` e `Categoria`. |
 | Polimorfismo por sobrecarga | Métodos `imprimir()` com diferentes parâmetros na classe `Extrato`, permitindo a emissão de extratos completos ou filtrados, e construtores com diferentes parâmetros nas transações. |
-| Polimorfismo por coerção | Conversão implícita de `int` para `double` (por exemplo, o valor 40 passado ao construtor de `Despesa`) e de `int` para `long` (comparação de identificadores), além da conversão explícita de referências do tipo `Transacao` para `Receita` ou `Despesa`, após verificação com `instanceof`. |
+| Polimorfismo por coerção | Conversão implícita de `int` para `double` (por exemplo, o valor 40 passado ao construtor de `Despesa` no `Main`) e de `int` para `long` (comparação de identificadores em `Conta`), além da conversão explícita de referências do tipo `Transacao` para `Despesa`, após verificação com `instanceof`, no `Main`. |
 | Polimorfismo por inclusão | Tratamento uniforme de receitas e despesas por referências do tipo `Transacao`, com execução do comportamento correspondente ao objeto concreto. |
 | Polimorfismo paramétrico | Classe genérica `Repositorio<T extends Transacao>`, utilizada no `Main` como `Repositorio<Despesa>`, permitindo trabalhar com diferentes tipos de transações com segurança de tipos. |
 | Exceções | Validação das regras de negócio por meio de exceções personalizadas e tratamento de operações inválidas. |
@@ -262,12 +268,13 @@ O projeto aplica os conceitos de orientação a objetos estudados na disciplina.
 
 - Cada transação possui um identificador único e sequencial, gerado automaticamente.
 - Os identificadores das transações existentes são preservados durante atualizações e remoções, e não são reaproveitados após uma remoção.
+- As transações são imutáveis. A atualização substitui o objeto na mesma posição da lista, mantendo o identificador original.
 - O valor de uma transação deve ser maior que zero.
 - O nome e a descrição não podem ser nulos, vazios ou conter apenas espaços.
 - Toda transação deve possuir uma categoria compatível com seu tipo.
 - Receitas aumentam o saldo da conta.
 - Despesas reduzem o saldo da conta.
-- O saldo da conta não pode ficar negativo.
+- O saldo da conta não pode ficar negativo. A verificação usa tolerância de meio centavo para absorver o erro de arredondamento do `double`.
 - Operações inválidas devem ser recusadas sem comprometer o estado da conta.
 - O tipo de uma transação não pode ser alterado em uma atualização.
 - O extrato completo apresenta as transações na ordem de registro, com saldo acumulado e saldo final.
@@ -356,10 +363,10 @@ Após a conferência do saldo, o programa demonstra:
 
 A documentação complementar está organizada no diretório `docs/`:
 
-- [Diagrama de classes UML](docs/uml/diagrama.md).
-- [Diretório do relatório](docs/relatorio/).
+- [Diagrama de classes UML (PDF)](docs/uml/diagrama.pdf), com o [código-fonte do diagrama em Mermaid](docs/uml/diagrama.md).
+- [Relatório (PDF)](docs/relatorio/relatorio.pdf).
 
-O relatório final apresenta o mapa dos conceitos de orientação a objetos, as decisões de projeto, a divisão de tarefas, os testes realizados, as limitações conhecidas do sistema e a declaração do uso de ferramentas de apoio.
+O relatório apresenta o mapa dos conceitos de orientação a objetos, as decisões de projeto, a divisão de tarefas, o roteiro de testes com os resultados obtidos, as limitações conhecidas do sistema e a declaração do uso de ferramentas de apoio.
 
 ## Contexto acadêmico
 

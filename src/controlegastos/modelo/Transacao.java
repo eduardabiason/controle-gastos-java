@@ -1,20 +1,21 @@
-
 package controlegastos.modelo;
 
-import java.time.LocalDate;
 import java.text.NumberFormat;
+import java.time.LocalDate;
 import java.util.Locale;
 
 public abstract class Transacao {
 
     private static long proximoId = 1;
 
-    protected long id;
-    protected String nome;
-    protected String descricao;
-    protected double valor;
-    protected LocalDate data;
-    protected Categoria categoria;
+    // Atributos imutáveis: protected para as subclasses usarem, final para
+    // que ninguém altere a transação depois de criada (a Conta só troca o objeto)
+    protected final long id;
+    protected final String nome;
+    protected final String descricao;
+    protected final double valor;
+    protected final LocalDate data;
+    protected final Categoria categoria;
 
     public Transacao(String nome, String descricao, double valor,
                      LocalDate data, Categoria categoria) {
@@ -26,15 +27,31 @@ public abstract class Transacao {
         this.data = data;
         this.categoria = categoria;
     }
+
     public Transacao(String nome, String descricao, double valor,
                      Categoria categoria) {
 
         this(nome, descricao, valor, LocalDate.now(), categoria);
     }
 
+    // Usado para copiar uma transação mantendo o ID (não consome o gerador)
+    protected Transacao(long id, String nome, String descricao, double valor,
+                        LocalDate data, Categoria categoria) {
+
+        this.id = id;
+        this.nome = nome;
+        this.descricao = descricao;
+        this.valor = valor;
+        this.data = data;
+        this.categoria = categoria;
+    }
+
     public abstract double getEfeito();
 
     public abstract TipoTransacao getTipo();
+
+    // Cria uma cópia do mesmo tipo com o ID informado
+    public abstract Transacao copiarComId(long id);
 
     public static String formatarValor(double valor) {
         NumberFormat formato = NumberFormat.getNumberInstance(
@@ -71,39 +88,19 @@ public abstract class Transacao {
         return nome;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
     public String getDescricao() {
         return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
     }
 
     public double getValor() {
         return valor;
     }
 
-    public void setValor(double valor) {
-        this.valor = valor;
-    }
-
     public LocalDate getData() {
         return data;
     }
 
-    public void setData(LocalDate data) {
-        this.data = data;
-    }
-
     public Categoria getCategoria() {
         return categoria;
-    }
-
-    public void setCategoria(Categoria categoria) {
-        this.categoria = categoria;
     }
 }

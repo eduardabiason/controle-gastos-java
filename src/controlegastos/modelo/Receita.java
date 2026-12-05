@@ -17,6 +17,13 @@ public class Receita extends Transacao {
         super(nome, descricao, valor, categoria);
     }
 
+    // Construtor privado: usado só por copiarComId (mantém o ID)
+    private Receita(long id, String nome, String descricao, double valor,
+                    LocalDate data, Categoria categoria) {
+
+        super(id, nome, descricao, valor, data, categoria);
+    }
+
     // Sobrescrita: receita aumenta o saldo
     @Override
     public double getEfeito() {
@@ -27,5 +34,11 @@ public class Receita extends Transacao {
     @Override
     public TipoTransacao getTipo() {
         return TipoTransacao.RECEITA;
+    }
+
+    // Sobrescrita: cópia do mesmo tipo com o ID informado
+    @Override
+    public Transacao copiarComId(long id) {
+        return new Receita(id, nome, descricao, valor, data, categoria);
     }
 }
