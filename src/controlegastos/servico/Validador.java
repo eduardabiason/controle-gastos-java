@@ -9,6 +9,7 @@ import controlegastos.modelo.Transacao;
 public class Validador {
     private Validador() { } // classe utilitária, não instanciável
 
+    // Ordem do enunciado: nome/descrição -> categoria -> valor
     public static void validar(Transacao t) throws ControleGastosException {
         validarNomeDescricao(t);
         validarCategoria(t);
@@ -16,12 +17,18 @@ public class Validador {
     }
 
     private static void validarNomeDescricao(Transacao t) throws NomeInvalidoOuNuloException {
-
+        if (textoVazio(t.getNome())) {
+            throw new NomeInvalidoOuNuloException(
+                    "O nome da transação não pode ser nulo ou vazio.");
+        }
+        if (textoVazio(t.getDescricao())) {
+            throw new NomeInvalidoOuNuloException(
+                    "A descrição da transação não pode ser nula ou vazia.");
+        }
     }
-    // Verifica se a categoria existe e corresponde ao tipo da transação
-    private static void validarCategoria(Transacao t)
-            throws CategoriaNaoDefinidaException {
 
+    // Verifica se a categoria existe e corresponde ao tipo da transação
+    private static void validarCategoria(Transacao t) throws CategoriaNaoDefinidaException {
         if (t.getCategoria() == null) {
             throw new CategoriaNaoDefinidaException(
                     "A transação precisa possuir uma categoria.");
@@ -32,11 +39,13 @@ public class Validador {
                     "A categoria " + t.getCategoria()
                     + " não é compatível com uma transação do tipo " + t.getTipo() + ".");
         }
-    private static void validarCategoria(Transacao t) throws CategoriaNaoDefinidaException {  
     }
 
     private static void validarValor(Transacao t) throws ValorInvalidoException {
-        
+        if (t.getValor() <= 0) {
+            throw new ValorInvalidoException(
+                    "O valor da transação deve ser maior que zero.");
+        }
     }
 
     static boolean textoVazio(String s) {
