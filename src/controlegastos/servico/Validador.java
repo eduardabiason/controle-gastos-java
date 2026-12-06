@@ -18,9 +18,21 @@ public class Validador {
     private static void validarNomeDescricao(Transacao t) throws NomeInvalidoOuNuloException {
 
     }
+    // Verifica se a categoria existe e corresponde ao tipo da transação
+    private static void validarCategoria(Transacao t)
+            throws CategoriaNaoDefinidaException {
 
-    private static void validarCategoria(Transacao t) throws CategoriaNaoDefinidaException {
-      
+        if (t.getCategoria() == null) {
+            throw new CategoriaNaoDefinidaException(
+                    "A transação precisa possuir uma categoria.");
+        }
+
+        if (t.getCategoria().getTipo() != t.getTipo()) {
+            throw new CategoriaNaoDefinidaException(
+                    "A categoria " + t.getCategoria()
+                    + " não é compatível com uma transação do tipo " + t.getTipo() + ".");
+        }
+    private static void validarCategoria(Transacao t) throws CategoriaNaoDefinidaException {  
     }
 
     private static void validarValor(Transacao t) throws ValorInvalidoException {
