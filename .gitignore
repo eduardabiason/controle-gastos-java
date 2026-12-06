@@ -4,3 +4,10 @@ bin/
 .idea/
 .vscode/
 *.iml
+
+# Arquivos de IDE e build
+bin/
+out/
+.classpath
+.project
+.settings/
