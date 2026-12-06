@@ -7,9 +7,7 @@ import controlegastos.excecoes.ValorInvalidoException;
 import controlegastos.modelo.Transacao;
 
 public class Validador {
-
-    // Impede a criação de objetos desta classe utilitária
-    private Validador() { }
+    private Validador() { } // classe utilitária, não instanciável
 
     public static void validar(Transacao t) throws ControleGastosException {
         validarNomeDescricao(t);
@@ -17,21 +15,9 @@ public class Validador {
         validarValor(t);
     }
 
-    // Verifica se o nome e a descrição são válidos
-    private static void validarNomeDescricao(Transacao t)
-            throws NomeInvalidoOuNuloException {
+    private static void validarNomeDescricao(Transacao t) throws NomeInvalidoOuNuloException {
 
-        if (textoVazio(t.getNome())) {
-            throw new NomeInvalidoOuNuloException(
-                    "O nome da transação não pode ser vazio ou nulo.");
-        }
-
-        if (textoVazio(t.getDescricao())) {
-            throw new NomeInvalidoOuNuloException(
-                    "A descrição da transação não pode ser vazia ou nula.");
-        }
     }
-
     // Verifica se a categoria existe e corresponde ao tipo da transação
     private static void validarCategoria(Transacao t)
             throws CategoriaNaoDefinidaException {
@@ -46,19 +32,13 @@ public class Validador {
                     "A categoria " + t.getCategoria()
                     + " não é compatível com uma transação do tipo " + t.getTipo() + ".");
         }
+    private static void validarCategoria(Transacao t) throws CategoriaNaoDefinidaException {  
     }
 
-    // Verifica se o valor é positivo
-    private static void validarValor(Transacao t)
-            throws ValorInvalidoException {
-
-        if (t.getValor() <= 0) {
-            throw new ValorInvalidoException(
-                    "O valor da transação deve ser maior que zero.");
-        }
+    private static void validarValor(Transacao t) throws ValorInvalidoException {
+        
     }
 
-    // Método auxiliar para verificar textos vazios
     static boolean textoVazio(String s) {
         return s == null || s.trim().isEmpty();
     }
